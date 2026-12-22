@@ -5,10 +5,19 @@ from json import loads
 from json.decoder import JSONDecodeError
 from sys import exit, stderr
 from urllib.parse import urlparse
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from channel import Channel
 from wwara.database import coordinations
+
+
+class NoRedirectHandler(HTTPRedirectHandler):
+    # urllib forwards Authorization on redirects, even to other hosts
+    def redirect_request(self, *args):
+        return None
+
+
+urlopen = build_opener(NoRedirectHandler).open
 
 HEADERS = {
     "User-Agent": "wwara-repeaterbook/1.0 (https://github.com/ajorg/WWARA/blob/main/wwara-repeaterbook, andrew@jorgensenfamily.us)",
